@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  # 1. User Service (Auth)
+  user-service:
+    build: ./user-service
+    container_name: user-service
+    ports:
+      - "3001:3001"
+    networks:
+      - app-network
+
+  # 2. Task Service (GraphQL)
+  task-service:
+    build: ./task-service
+    container_name: task-service
+    ports:
+      - "3002:3002"
+    networks:
+      - app-network
+
+  # 3. API Gateway (Security Hub)
+  api-gateway:
+    build: ./api-gateway
+    container_name: api-gateway
+    ports:
+      - "8080:8080" # Port yang diakses user/frontend
+    depends_on:
+      - user-service
+      - task-service
+    networks:
+      - app-network
+
+  # 4. Frontend App
+  frontend:
+    build: ./frontend
+    container_name: frontend-app
+    ports:
+      - "3000:80"
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge

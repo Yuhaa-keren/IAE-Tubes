@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Task Manager Microservice</title>
+    <style>body { font-family: sans-serif; padding: 20px; }</style>
+</head>
+<body>
+    <h1>Task Management</h1>
+
+    <div id="auth-section">
+        <h3>Login</h3>
+        <input type="text" id="username" placeholder="Username">
+        <input type="password" id="password" placeholder="Password">
+        <button onclick="register()">Register</button>
+        <button onclick="login()">Login</button>
+    </div>
+
+    <div id="task-section" style="display:none;">
+        <h3>Tasks (Realtime)</h3>
+        <p>Logged in as: <span id="user-display"></span></p>
+        <input type="text" id="taskTitle" placeholder="New Task">
+        <button onclick="addTask()">Add Task</button>
+        <ul id="taskList"></ul>
+    </div>
+
+    <script>
+        let token = null;
+        const GATEWAY_URL = 'http://localhost:8080';
+
+        async function register() {
+            const u = document.getElementById('username').value;
+            const p = document.getElementById('password').value;
+            await fetch(`${GATEWAY_URL}/auth/register`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({username: u, password: p})
+            });
+            alert('Registered! Now Login.');
+        }
+
+        async function login() {
+            const u = document.getElementById('username').value;
+            const p = document.getElementById('password').value;
+            const res = await fetch(`${GATEWAY_URL}/auth/login`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({username: u, password: p})
+            });
+            const data = await res.json();
+            if(data.token) {
+                token = data.token;
+                document.getElementById('auth-section').style.display = 'none';
+                document.getElementById('task-section').style.display = 'block';
+                document.getElementById('user-display').innerText = u;
+                fetchTasks();
+            } else {
+                alert('Login Failed');
+            }
+        }
+
+        async function fetchTasks() {
+            const query = `query { getTasks { title status } }`;
+            const res = await fetch(`${GATEWAY_URL}/graphql`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ query })
+            });
+            const { data } = await res.json();
+            renderTasks(data.getTasks);
+        }
+
+        async function addTask() {
+            const title = document.getElementById('taskTitle').value;
+            const query = `mutation { addTask(title: "${title}") { title } }`;
+            await fetch(`${GATEWAY_URL}/graphql`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ query })
+            });
+            // Kita tidak perlu manual refresh jika subscription jalan (di tutorial ini kita manual fetch agar simpel, subscription butuh library client websocket)
+            fetchTasks();
+        }
+
+        function renderTasks(tasks) {
+            const list = document.getElementById('taskList');
+            list.innerHTML = '';
+            tasks.forEach(t => {
+                const li = document.createElement('li');
+                li.innerText = `${t.title} - ${t.status}`;
+                list.appendChild(li);
+            });
+        }
+    </script>
+</body>
+</html>

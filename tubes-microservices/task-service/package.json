@@ -1,0 +1,23 @@
+{
+  "name": "task-service",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "@graphql-tools/schema": "^10.0.30",
+    "apollo-server-express": "^3.13.0",
+    "body-parser": "^2.2.1",
+    "cors": "^2.8.5",
+    "express": "^4.22.1",
+    "graphql": "^16.12.0",
+    "graphql-subscriptions": "^3.0.0",
+    "mongoose": "^9.0.1",
+    "subscriptions-transport-ws": "^0.9.19"
+  }
+}
